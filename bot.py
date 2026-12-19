@@ -9,7 +9,7 @@ from app import app, verify_and_upgrade_password
 from models import db, User, Transaction, Category, Subscription
 from translations import CAT_NAME_UZ
 
-BOT_TOKEN = os.environ.get("BOT_TOKEN", "9012689498:AAHbNLfSUN1xDLdWq8vXyqr8gKehkqjG7cc")
+BOT_TOKEN = os.environ.get("BOT_TOKEN", "YOUR_BOT_TOKEN_HERE")
 MIN_PASSWORD_LEN = 8
 MAX_TG_MSG_LEN = 3900
 
