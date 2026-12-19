@@ -1,0 +1,140 @@
+<div class="row g-4 mb-4">
+    <div class="col-lg-4">
+        <div class="card-modern p-4">
+            <h5 class="fw-bold mb-3">{{ tr.add_debt_title }}</h5>
+            <form action="{{ url_for('add_debt') }}" method="POST">
+                <div class="mb-3">
+                    <label class="form-label small fw-bold text-secondary">{{ tr.debt_person_label }}</label>
+                    <input type="text" name="person_name" class="form-control" placeholder="Alisher" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-bold text-secondary">{{ tr.debt_total_label }} ({{ tr.currency | upper }})</label>
+                    <input type="text" name="total_amount" class="form-control amount-input fw-bold" placeholder="100 000" autocomplete="off" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-bold text-secondary">{{ tr.debt_paid_label }} ({{ tr.currency | upper }})</label>
+                    <input type="text" name="paid_amount" class="form-control amount-input" value="0" autocomplete="off">
+                </div>
+                <div class="mb-4">
+                    <label class="form-label small fw-bold text-secondary">{{ tr.debt_due_label }}</label>
+                    <input type="text" name="due_date" class="form-control date-picker-input" value="{{ today_str }}" required>
+                </div>
+                <button type="submit" class="btn btn-primary-gradient w-100">{{ tr.save_debt_btn }}</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="row g-3">
+            {% for d in debts %}
+                {% set pct = (d.paid_amount / d.total_amount * 100) if d.total_amount > 0 else 0 %}
+                {% set pct_clamped = 100 if pct > 100 else (0 if pct < 0 else pct) %}
+                {% set hue = (pct_clamped * 1.25) | round(0, 'floor') | int %}
+                {% set rem = d.total_amount - d.paid_amount %}
+                <div class="col-12">
+                    <div class="card-modern p-3 p-md-4">
+                        <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+                            <div>
+                                <h5 class="fw-bold mb-1 d-flex align-items-center">
+                                    <i class="bi bi-person-badge-fill me-2 text-primary"></i>
+                                    {{ d.person_name }}
+                                    {% if rem <= 0 %}
+                                        <span class="badge bg-success ms-2 rounded-pill small">{{ tr.debt_settled }}</span>
+                                    {% endif %}
+                                </h5>
+                                <div class="small text-muted mb-1">
+                                    {{ tr.debt_due_to }}: <strong><i class="bi bi-calendar-event me-1"></i>{{ d.due_date.strftime('%d.%m.%Y') }}</strong>
+                                </div>
+                                <div class="small">
+                                    {{ tr.debt_paid_of }}: <strong>{{ d.paid_amount | space_format }} {{ tr.currency }}</strong> / <strong>{{ d.total_amount | space_format }} {{ tr.currency }}</strong>
+                                    {% if rem > 0 %}
+                                        <span class="badge bg-danger bg-opacity-10 text-danger ms-1 px-2 py-1">{{ tr.debt_remaining }}: {{ rem | space_format }} {{ tr.currency }}</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="d-flex align-items-center gap-1">
+                                <button class="btn btn-success btn-sm rounded-3 fw-bold px-3" data-bs-toggle="modal" data-bs-target="#depositDebtModal{{ d.id }}">
+                                    <i class="bi bi-plus-lg me-1"></i> {{ tr.debt_deposit_btn }}
+                                </button>
+                                <button class="btn btn-outline-primary btn-sm rounded-3" data-bs-toggle="modal" data-bs-target="#editDebtModal{{ d.id }}">
+                                    <i class="bi bi-pencil-fill"></i>
+                                </button>
+                                <form action="{{ url_for('delete_debt', debt_id=d.id) }}" method="POST" class="d-inline" onsubmit="return confirm('{{ tr.btn_cancel }}?');">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm rounded-3">
+                                        <i class="bi bi-trash3-fill"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <div class="goal-progress-bg mt-2">
+                            <div class="goal-progress-bar" style="width: {{ pct_clamped }}%; background: linear-gradient(90deg, #ef4444 0%, hsl({{ hue }}, 85%, 45%) 100%);"></div>
+                        </div>
+
+                        <div class="modal fade" id="depositDebtModal{{ d.id }}" tabindex="-1" aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content border-0 shadow-lg rounded-4">
+                                    <div class="modal-header border-0 pb-0">
+                                        <h5 class="modal-title fw-bold">{{ tr.debt_deposit_btn }}: {{ d.person_name }}</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <form action="{{ url_for('edit_debt', debt_id=d.id) }}" method="POST">
+                                        <input type="hidden" name="action" value="deposit">
+                                        <div class="modal-body p-4">
+                                            <p class="small text-muted mb-2">{{ tr.debt_remaining }}: <strong>{{ (rem if rem > 0 else 0) | space_format }} {{ tr.currency }}</strong></p>
+                                            <label class="form-label small fw-bold text-secondary">{{ tr.amount_label }}</label>
+                                            <input type="text" name="add_amount" class="form-control amount-input fs-5 fw-bold" placeholder="60 000" autocomplete="off" required>
+                                        </div>
+                                        <div class="modal-footer border-0 pt-0">
+                                            <button type="button" class="btn btn-secondary rounded-3" data-bs-dismiss="modal">{{ tr.btn_cancel }}</button>
+                                            <button type="submit" class="btn btn-success fw-bold rounded-3 px-4">{{ tr.btn_save }}</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="modal fade" id="editDebtModal{{ d.id }}" tabindex="-1" aria-hidden="true">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content border-0 shadow-lg rounded-4">
+                                    <div class="modal-header border-0 pb-0">
+                                        <h5 class="modal-title fw-bold">{{ tr.btn_configure }}</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <form action="{{ url_for('edit_debt', debt_id=d.id) }}" method="POST">
+                                        <input type="hidden" name="action" value="edit">
+                                        <div class="modal-body p-4">
+                                            <div class="mb-3">
+                                                <label class="form-label small fw-bold text-secondary">{{ tr.debt_person_label }}</label>
+                                                <input type="text" name="person_name" class="form-control" value="{{ d.person_name }}" required>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label small fw-bold text-secondary">{{ tr.debt_total_label }}</label>
+                                                <input type="text" name="total_amount" class="form-control amount-input fw-bold" value="{{ d.total_amount | space_format }}" required>
+                                            </div>
+                                            <div class="mb-3">
+                                                <label class="form-label small fw-bold text-secondary">{{ tr.debt_paid_label }}</label>
+                                                <input type="text" name="paid_amount" class="form-control amount-input fw-bold" value="{{ d.paid_amount | space_format }}" required>
+                                            </div>
+                                            <div class="mb-2">
+                                                <label class="form-label small fw-bold text-secondary">{{ tr.debt_due_label }}</label>
+                                                <input type="text" name="due_date" class="form-control date-picker-input" value="{{ d.due_date.strftime('%d.%m.%Y') }}" required>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer border-0 pt-0">
+                                            <button type="button" class="btn btn-secondary rounded-3" data-bs-dismiss="modal">{{ tr.btn_cancel }}</button>
+                                            <button type="submit" class="btn btn-primary-gradient px-4">{{ tr.btn_save }}</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <div class="col-12 text-center text-muted py-5">{{ tr.no_debts }}</div>
+            {% endfor %}
+        </div>
+    </div>
+</div>

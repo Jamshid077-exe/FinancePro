@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinancePro - Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=4.7">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        (function() {
+            const savedTheme = localStorage.getItem('theme') || 'dark';
+            document.documentElement.setAttribute('data-bs-theme', savedTheme);
+        })();
+    </script>
+
+    <style>
+        :root {
+            --sidebar-width: 260px;
+            --bg-dark-base: #0a0e17;
+            --bg-card: #111827;
+            --bg-card-hover: #1a2236;
+            --border-card: rgba(255, 255, 255, 0.07);
+            --primary-accent: #6366f1;
+            --primary-gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            --header-gradient: linear-gradient(90deg, #1e3a8a 0%, #2563eb 100%);
+        }
+
+        body {
+            background-color: var(--bg-dark-base);
+            color: #f1f5f9;
+            font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+        }
+
+        .app-wrapper {
+            display: flex;
+            min-height: 100vh;
+            width: 100%;
+        }
+
+        .app-sidebar {
+            width: var(--sidebar-width);
+            min-width: var(--sidebar-width);
+            background: #0d1322;
+            border-right: 1px solid var(--border-card);
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            transition: width 0.28s ease, min-width 0.28s ease, margin-left 0.28s ease, left 0.28s ease, opacity 0.2s ease;
+            overflow: hidden;
+            z-index: 1040;
+        }
+
+        .app-sidebar.collapsed {
+            width: 0;
+            min-width: 0;
+            margin-left: 0;
+            border-right-width: 0;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .sidebar-brand {
+            padding: 1.25rem 1.5rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            color: #ffffff;
+            text-decoration: none;
+            border-bottom: 1px solid var(--border-card);
+            white-space: nowrap;
+        }
+
+        .sidebar-brand-icon {
+            width: 36px;
+            height: 36px;
+            background: var(--primary-gradient);
+            border-radius: 10px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            box-shadow: 0 4px 14px rgba(99, 102, 241, 0.45);
+            flex-shrink: 0;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 1.25rem 0.75rem;
+            margin: 0;
+            flex-grow: 1;
+            overflow-y: auto;
+        }
+
+        .sidebar-item { margin-bottom: 0.35rem; }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            color: #94a3b8;
+            text-decoration: none;
+            border-radius: 0.75rem;
+            font-weight: 500;
+            font-size: 0.92rem;
+            transition: all 0.2s;
+            gap: 0.85rem;
+            white-space: nowrap;
+        }
+
+        .sidebar-link i {
+            font-size: 1.15rem;
+            width: 22px;
+            text-align: center;
+            color: #64748b;
+            flex-shrink: 0;
+        }
+
+        .sidebar-link:hover {
+            background-color: var(--bg-card-hover);
+            color: #ffffff;
+        }
+
+        .sidebar-link:hover i { color: #818cf8; }
+
+        .sidebar-link.active {
+            background: var(--primary-gradient);
+            color: #ffffff;
+            font-weight: 600;
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+        }
+
+        .sidebar-link.active i { color: #ffffff; }
+
+        .sidebar-user-panel {
+            padding: 1rem 1.25rem;
+            background: rgba(0, 0, 0, 0.2);
+            border-top: 1px solid var(--border-card);
+            white-space: nowrap;
+        }
+
+        .app-main {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+            background-color: var(--bg-dark-base);
+            transition: all 0.28s ease;
+        }
+
+        .app-topbar {
+            height: 62px;
+            background: var(--header-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 1.75rem;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
+        }
+
+        .topbar-btn {
+            background: rgba(255, 255, 255, 0.15);
+            border: none;
+            color: #ffffff;
+            font-size: 1.25rem;
+            cursor: pointer;
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+
+        .topbar-btn:hover {
+            background: rgba(255, 255, 255, 0.28);
+        }
+
+        .app-content {
+            padding: 2rem 2.5rem;
+            flex-grow: 1;
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .help-service-item {
+            background: rgba(99, 102, 241, 0.08);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: 12px;
+            padding: 10px 12px;
+        }
+
+        .help-security-alert {
+            background: rgba(245, 158, 11, 0.12);
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            border-radius: 12px;
+            padding: 12px 14px;
+        }
+
+        .mode-switch-group {
+            display: flex;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .mode-switch-btn {
+            flex: 1 1 50%;
+            min-height: 44px;
+            padding: 0.6rem 0.9rem;
+            border-radius: 0.75rem;
+            background: #0d1322;
+            border: 1px solid rgba(99, 102, 241, 0.35);
+            color: #818cf8;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-check:checked + .mode-switch-btn {
+            background: var(--primary-gradient);
+            border-color: transparent;
+            color: #ffffff;
+            box-shadow: 0 4px 14px rgba(99, 102, 241, 0.45);
+        }
+
+        .icon-grid-option {
+            position: relative;
+            display: block;
+            width: 100%;
+            cursor: pointer;
+        }
+
+        .icon-grid-option input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .icon-grid-box {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 46px;
+            width: 100%;
+            background: #090d16;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            font-size: 1.25rem;
+            color: #94a3b8;
+            transition: all 0.2s ease;
+        }
+
+        .icon-grid-option input[type="radio"]:checked + .icon-grid-box {
+            background: rgba(99, 102, 241, 0.22);
+            border: 2px solid #6366f1;
+            color: #ffffff;
+        }
+
+        .table-dark, .table {
+            --bs-table-bg: transparent;
+            border-collapse: separate;
+            border-spacing: 0 8px;
+        }
+
+        .table tbody tr {
+            background: #0b1120;
+            border-radius: 12px;
+        }
+
+        .table tbody td {
+            border: none;
+            padding: 12px 16px;
+            vertical-align: middle;
+        }
+
+        html[data-bs-theme="light"] body {
+            background-color: #f1f5f9 !important;
+            color: #0f172a !important;
+        }
+        html[data-bs-theme="light"] .app-main {
+            background-color: #f1f5f9 !important;
+        }
+        html[data-bs-theme="light"] .app-sidebar {
+            background: #ffffff !important;
+            border-right-color: #e2e8f0 !important;
+        }
+        html[data-bs-theme="light"] .sidebar-brand {
+            color: #0f172a !important;
+            border-bottom-color: #e2e8f0 !important;
+        }
+        html[data-bs-theme="light"] .sidebar-link {
+            color: #475569 !important;
+        }
+        html[data-bs-theme="light"] .sidebar-link:hover {
+            background-color: #f1f5f9 !important;
+            color: #0f172a !important;
+        }
+        html[data-bs-theme="light"] .sidebar-user-panel {
+            background: #f8fafc !important;
+            border-top-color: #e2e8f0 !important;
+        }
+        html[data-bs-theme="light"] .table tbody tr {
+            background: #f8fafc !important;
+        }
+        html[data-bs-theme="light"] .mode-switch-btn,
+        html[data-bs-theme="light"] .icon-grid-box {
+            background: #f8fafc !important;
+            border-color: #cbd5e1 !important;
+            color: #334155 !important;
+        }
+        html[data-bs-theme="light"] .btn-check:checked + .mode-switch-btn,
+        html[data-bs-theme="light"] .icon-grid-option input[type="radio"]:checked + .icon-grid-box {
+            background: var(--primary-gradient) !important;
+            border-color: #6366f1 !important;
+            color: #ffffff !important;
+        }
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(5px);
+            z-index: 1030;
+        }
+
+        @media (max-width: 991.98px) {
+            .app-sidebar {
+                position: fixed;
+                top: 0;
+                bottom: 0;
+                left: 0;
+                width: var(--sidebar-width);
+                min-width: var(--sidebar-width);
+                opacity: 1;
+                pointer-events: auto;
+                border-right-width: 1px;
+                transform: translateX(0);
+                transition: transform 0.28s ease;
+            }
+            .app-sidebar.collapsed {
+                width: var(--sidebar-width);
+                min-width: var(--sidebar-width);
+                opacity: 1;
+                pointer-events: none;
+                transform: translateX(-100%);
+            }
+            .sidebar-overlay.show { display: block; }
+            .app-content { padding: 1.25rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<div class="app-wrapper">
+    <aside class="app-sidebar" id="appSidebar">
+        <a href="{{ url_for('dashboard', tab='home') }}" class="sidebar-brand">
+            <span class="sidebar-brand-icon"><i class="bi bi-wallet2"></i></span>
+            <span>FinancePro</span>
+        </a>
+
+        <ul class="sidebar-menu">
+            <li class="sidebar-item">
+                <a href="{{ url_for('dashboard', tab='home') }}" class="sidebar-link {% if active_tab == 'home' %}active{% endif %}">
+                    <i class="bi bi-grid-1x2-fill"></i>
+                    <span>{{ tr.tab_home }}</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="{{ url_for('dashboard', tab='history') }}" class="sidebar-link {% if active_tab == 'history' %}active{% endif %}">
+                    <i class="bi bi-clock-history"></i>
+                    <span>{{ tr.tab_history }}</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="{{ url_for('dashboard', tab='analytics') }}" class="sidebar-link {% if active_tab == 'analytics' %}active{% endif %}">
+                    <i class="bi bi-pie-chart-fill"></i>
+                    <span>{{ tr.tab_analytics }}</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="{{ url_for('dashboard', tab='goals') }}" class="sidebar-link {% if active_tab == 'goals' %}active{% endif %}">
+                    <i class="bi bi-bullseye"></i>
+                    <span>{{ tr.tab_goals }}</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="{{ url_for('dashboard', tab='more', sub='subscriptions') }}" class="sidebar-link {% if active_tab == 'more' and active_sub == 'subscriptions' %}active{% endif %}">
+                    <i class="bi bi-calendar-check-fill"></i>
+                    <span>{{ tr.sub_tab_title }}</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="{{ url_for('dashboard', tab='more', sub='debts') }}" class="sidebar-link {% if active_tab == 'more' and active_sub == 'debts' %}active{% endif %}">
+                    <i class="bi bi-person-lines-fill"></i>
+                    <span>{{ tr.debt_tab_title }}</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="{{ url_for('dashboard', tab='more', sub='categories') }}" class="sidebar-link {% if active_tab == 'more' and active_sub == 'categories' %}active{% endif %}">
+                    <i class="bi bi-tags-fill"></i>
+                    <span>{{ tr.cat_tab_title }}</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="{{ url_for('dashboard', tab='more', sub='loan') }}" class="sidebar-link {% if active_tab == 'more' and active_sub == 'loan' %}active{% endif %}">
+                    <i class="bi bi-calculator-fill"></i>
+                    <span>{{ tr.loan_calc_tab }}</span>
+                </a>
+            </li>
+            <li class="sidebar-item">
+                <a href="{{ url_for('dashboard', tab='more', sub='profile') }}" class="sidebar-link {% if active_tab == 'more' and active_sub == 'profile' %}active{% endif %}">
+                    <i class="bi bi-person-gear"></i>
+                    <span>{% if lang == 'uz' %}Profil{% else %}Профиль{% endif %}</span>
+                </a>
+            </li>
+        </ul>
+
+        <div class="sidebar-user-panel">
+            <div class="d-flex align-items-center justify-content-between">
+                <div class="d-flex align-items-center gap-2 text-truncate">
+                    <div style="width: 32px; height: 32px; border-radius: 50%; background: #1e293b; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255,255,255,0.1);">
+                        <i class="bi bi-person-fill text-primary"></i>
+                    </div>
+                    <span class="small fw-semibold text-truncate">{{ current_user.username }}</span>
+                </div>
+                {% if current_user.is_admin %}
+                    <a href="{{ url_for('admin_panel') }}" class="badge bg-warning text-dark text-decoration-none px-2 py-1" title="{{ tr.admin_panel }}">
+                        <i class="bi bi-shield-lock-fill"></i> Admin
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </aside>
+
+    <div class="app-main">
+        <header class="app-topbar">
+            <div class="d-flex align-items-center gap-3">
+                <button type="button" class="topbar-btn" onclick="toggleSidebar()" title="{% if lang == 'uz' %}Menyu{% else %}Меню{% endif %}">
+                    <i class="bi bi-list"></i>
+                </button>
+                <div class="fw-semibold text-white small d-none d-sm-flex align-items-center gap-2">
+                    <i class="bi bi-house-door"></i>
+                    <span class="opacity-75">/</span>
+                    <span>
+                        {% if active_tab == 'home' %}{{ tr.tab_home }}
+                        {% elif active_tab == 'history' %}{{ tr.tab_history }}
+                        {% elif active_tab == 'analytics' %}{{ tr.tab_analytics }}
+                        {% elif active_tab == 'goals' %}{{ tr.tab_goals }}
+                        {% elif active_tab == 'more' %}
+                            {% if active_sub == 'subscriptions' %}{{ tr.sub_tab_title }}
+                            {% elif active_sub == 'debts' %}{{ tr.debt_tab_title }}
+                            {% elif active_sub == 'categories' %}{{ tr.cat_tab_title }}
+                            {% elif active_sub == 'loan' %}{{ tr.loan_calc_tab }}
+                            {% elif active_sub == 'profile' %}{% if lang == 'uz' %}Profil{% else %}Профиль{% endif %}
+                            {% else %}{{ tr.tab_more }}{% endif %}
+                        {% endif %}
+                    </span>
+                </div>
+            </div>
+
+            <button
+                type="button"
+                class="topbar-btn"
+                data-bs-toggle="modal"
+                data-bs-target="#siteHelpModal"
+                title="{% if lang == 'uz' %}Sayt haqida ma'lumotnoma{% else %}Справка о сайте{% endif %}"
+            >
+                <i class="bi bi-question-circle"></i>
+            </button>
+        </header>
+
+        <main class="app-content">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category if category != 'message' else 'primary' }} alert-dismissible fade show rounded-4 border-0 shadow-lg mb-4" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            {% if active_tab == 'home' %}
+                {% include 'tabs/home.html' %}
+            {% elif active_tab == 'history' %}
+                {% include 'tabs/history.html' %}
+            {% elif active_tab == 'analytics' %}
+                {% include 'tabs/analytics.html' %}
+            {% elif active_tab == 'goals' %}
+                {% include 'tabs/goals.html' %}
+            {% elif active_tab == 'more' %}
+                {% include 'tabs/more.html' %}
+            {% endif %}
+        </main>
+    </div>
+</div>
+
+<!-- Модальное окно справки о сайте и безопасности -->
+<div class="modal fade" id="siteHelpModal" tabindex="-1" aria-labelledby="siteHelpModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+        <div class="modal-content border-0 rounded-4 shadow-lg">
+            <div class="modal-header border-bottom border-secondary border-opacity-25">
+                <h5 class="modal-title fw-bold d-flex align-items-center gap-2" id="siteHelpModalLabel">
+                    <i class="bi bi-question-circle-fill text-primary"></i>
+                    <span>{% if lang == 'uz' %}FinancePro — Sayt bo'yicha ma'lumotnoma{% else %}FinancePro — Справка о сервисах сайта{% endif %}</span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="help-security-alert mb-4">
+                    <div class="fw-bold text-warning mb-1 d-flex align-items-center gap-2">
+                        <i class="bi bi-shield-exclamation"></i>
+                        <span>{% if lang == 'uz' %}Parolni o'zgartirish bo'yicha muhim ogohlantirish{% else %}Важно о смене пароля и безопасности{% endif %}</span>
+                    </div>
+                    <p class="small mb-2">
+                        {% if lang == 'uz' %}
+                            Kelajakda parolni o‘zgartirish yoki tiklash uchun akkauntingizni <b>@FinanceProAgent</b> Telegram-botiga ulash shart. Bu akkauntingizni ruxsatsiz kirishdan himoya qiladi (parolni faqat dastlabki ulangan Telegram-chat orqali o‘zgartirish mumkin).
+                        {% else %}
+                            Для дальнейшей смены или сброса пароля необходимо подключить ваш аккаунт к Telegram-боту <b>@FinanceProAgent</b>. Это защищает аккаунт от несанкционированного доступа — сменить пароль можно будет только через исходный привязанный Telegram-чат.
+                        {% endif %}
+                    </p>
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 small">
+                        <span>
+                            {% if lang == 'uz' %}Telegram holati:{% else %}Статус привязки Telegram:{% endif %}
+                            {% if current_user.telegram_chat_id %}
+                                <strong class="text-success">{% if lang == 'uz' %}Ulangan{% else %}Подключён{% endif %}</strong>
+                            {% else %}
+                                <strong class="text-warning">{% if lang == 'uz' %}Ulanmagan — botga kiring{% else %}Не подключён — подключите в боте{% endif %}</strong>
+                            {% endif %}
+                        </span>
+                        <a href="https://t.me/FinanceProAgent" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary rounded-3 px-3">
+                            <i class="bi bi-robot me-1"></i>@FinanceProAgent
+                        </a>
+                    </div>
+                </div>
+
+                <h6 class="fw-bold text-uppercase small text-secondary mb-3">
+                    {% if lang == 'uz' %}Mavjud bo'limlar va xizmatlar{% else %}Доступные сервисы и разделы{% endif %}
+                </h6>
+
+                <div class="row g-2 small">
+                    <div class="col-md-6">
+                        <div class="help-service-item h-100">
+                            <div class="fw-bold mb-1"><i class="bi bi-grid-1x2-fill text-primary me-1"></i>{{ tr.tab_home }}</div>
+                            <div class="text-secondary">{% if lang == 'uz' %}Umumiy balans, tezkor kirim/chiqim qo'shish va yaqin to'lovlar.{% else %}Общий баланс, быстрое добавление доходов и расходов, напоминания о списаниях.{% endif %}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="help-service-item h-100">
+                            <div class="fw-bold mb-1"><i class="bi bi-clock-history text-primary me-1"></i>{{ tr.tab_history }}</div>
+                            <div class="text-secondary">{% if lang == 'uz' %}Barcha operatsiyalar tarixi, filtrlash, tahrirlash va CSV eksport.{% else %}Полная история операций, фильтры по дате и типу, редактирование, удаление и выгрузка в CSV.{% endif %}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="help-service-item h-100">
+                            <div class="fw-bold mb-1"><i class="bi bi-pie-chart-fill text-primary me-1"></i>{{ tr.tab_analytics }}</div>
+                            <div class="text-secondary">{% if lang == 'uz' %}Kategoriyalar bo'yicha diagramma, kunlik kalendar va aqlli tavsiyalar.{% else %}Диаграмма расходов по категориям, календарь по дням и умные подсказки.{% endif %}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="help-service-item h-100">
+                            <div class="fw-bold mb-1"><i class="bi bi-bullseye text-primary me-1"></i>{{ tr.tab_goals }}</div>
+                            <div class="text-secondary">{% if lang == 'uz' %}Moliyaviy maqsadlar va jamg'armalarni bosqichma-bosqich to'ldirish.{% else %}Накопительные цели, прогресс выполнения и быстрое пополнение копилок.{% endif %}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="help-service-item h-100">
+                            <div class="fw-bold mb-1"><i class="bi bi-calendar-check-fill text-primary me-1"></i>{{ tr.sub_tab_title }}</div>
+                            <div class="text-secondary">{% if lang == 'uz' %}Muntazam obunalarni nazorat qilish va to'lov sanalarini belgilash.{% else %}Учёт регулярных подписок, суммы платежей и отметка об оплате.{% endif %}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="help-service-item h-100">
+                            <div class="fw-bold mb-1"><i class="bi bi-person-lines-fill text-primary me-1"></i>{{ tr.debt_tab_title }}</div>
+                            <div class="text-secondary">{% if lang == 'uz' %}Qarzlar hisobi, qisman to'lovlar va muddatlarni kuzatish.{% else %}Учёт долгов, частичные погашения и контроль сроков возврата.{% endif %}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="help-service-item h-100">
+                            <div class="fw-bold mb-1"><i class="bi bi-tags-fill text-primary me-1"></i>{{ tr.cat_tab_title }}</div>
+                            <div class="text-secondary">{% if lang == 'uz' %}Kategoriyalar yaratish, ikonka/rang tanlash va oylik limitlar.{% else %}Создание и настройка категорий, иконок, цветов и месячных лимитов трат.{% endif %}</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="help-service-item h-100">
+                            <div class="fw-bold mb-1"><i class="bi bi-calculator-fill text-primary me-1"></i>{{ tr.loan_calc_tab }}</div>
+                            <div class="text-secondary">{% if lang == 'uz' %}Kredit to'lovlari va foiz yuklamasini oldindan hisoblash.{% else %}Расчёт ежемесячных платежей и переплаты по кредиту.{% endif %}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-top border-secondary border-opacity-25">
+                <button type="button" class="btn btn-secondary rounded-3 px-4" data-bs-dismiss="modal">
+                    {% if lang == 'uz' %}Yopish{% else %}Закрыть{% endif %}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='app.js') }}?v=4.7"></script>
+<script>
+function toggleSidebar() {
+    const sidebar = document.getElementById('appSidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+    if (!sidebar) return;
+
+    const isMobile = window.innerWidth < 992;
+    if (isMobile) {
+        const willOpen = sidebar.classList.contains('collapsed');
+        sidebar.classList.toggle('collapsed', !willOpen);
+        if (overlay) {
+            overlay.classList.toggle('show', willOpen);
+        }
+    } else {
+        sidebar.classList.toggle('collapsed');
+        if (overlay) {
+            overlay.classList.remove('show');
+        }
+    }
+}
+
+(function syncSidebarOnResize() {
+    const sidebar = document.getElementById('appSidebar');
+    const overlay = document.getElementById('sidebarOverlay');
+    if (!sidebar) return;
+
+    if (window.innerWidth < 992) {
+        sidebar.classList.add('collapsed');
+    } else {
+        sidebar.classList.remove('collapsed');
+        if (overlay) overlay.classList.remove('show');
+    }
+    window.addEventListener('resize', function() {
+        if (window.innerWidth < 992) {
+            if (!sidebar.classList.contains('collapsed') && overlay && overlay.classList.contains('show')) {
+                return;
+            }
+            sidebar.classList.add('collapsed');
+        } else {
+            if (overlay) overlay.classList.remove('show');
+        }
+    });
+})();
+
+function toggleIconMode(suffix, mode) {
+    const presetBlock = document.getElementById('presetBlock' + suffix);
+    const urlBlock = document.getElementById('urlBlock' + suffix);
+    if (presetBlock && urlBlock) {
+        if (mode === 'url') {
+            presetBlock.style.display = 'none';
+            urlBlock.style.display = 'block';
+            const urlInput = urlBlock.querySelector('input[type="url"]');
+            if (urlInput) urlInput.focus();
+        } else {
+            presetBlock.style.display = 'block';
+            urlBlock.style.display = 'none';
+        }
+    }
+}
+</script>
+</body>
+</html>

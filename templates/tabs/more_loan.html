@@ -1,0 +1,266 @@
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card-modern p-4">
+            <h5 class="fw-bold mb-3 d-flex align-items-center gap-2">
+                <i class="bi bi-bank2 text-primary"></i>
+                <span>{{ tr.loan_calc_title | default('Кредитный калькулятор и досрочное погашение' if lang != 'uz' else 'Kredit kalkulyatori va muddatidan oldin yopish') }}</span>
+            </h5>
+
+            <div class="mb-3">
+                <label class="form-label small fw-bold text-secondary">
+                    {{ tr.loan_amount_label | default('СУММА КРЕДИТА (СУМ)' if lang != 'uz' else "KREDIT SUMMASI (SO'M)") }}
+                </label>
+                <input type="text" id="loanAmountInput" class="form-control amount-input fw-bold" value="27 000 000" autocomplete="off">
+            </div>
+
+            <div class="row g-2 mb-3">
+                <div class="col-6">
+                    <label class="form-label small fw-bold text-secondary">
+                        {{ tr.loan_term_label | default('СРОК КРЕДИТА (МЕСЯЦЕВ)' if lang != 'uz' else 'KREDIT MUDDATI (OY)') }}
+                    </label>
+                    <input type="number" id="loanTermInput" class="form-control fw-bold" value="12" min="1" max="360">
+                </div>
+                <div class="col-6">
+                    <label class="form-label small fw-bold text-secondary">
+                        {{ tr.loan_rate_label | default('ГОДОВАЯ СТАВКА (%)' if lang != 'uz' else 'YILLIK FOIZ STAVKASI (%)') }}
+                    </label>
+                    <input type="text" id="loanRateInput" class="form-control fw-bold" value="59,9">
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label small fw-bold text-secondary">
+                    {{ tr.loan_start_date_label | default('ДАТА ПОДПИСАНИЯ ДОГОВОРА' if lang != 'uz' else 'SHARTNOMA IMZOLANGAN SANA') }}
+                </label>
+                <input type="text" id="loanStartDateInput" class="form-control date-picker-input" value="14.11.2026">
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label small fw-bold text-secondary">
+                    {{ tr.loan_payoff_date_label | default('ДАТА ДЛЯ РАСЧЁТА ПОГАШЕНИЯ' if lang != 'uz' else "TO'LOVNI HISOBLASH SANASI") }}
+                </label>
+                <input type="text" id="loanPayoffDateInput" class="form-control date-picker-input" value="{{ today_str }}">
+            </div>
+
+            <button type="button" id="calcLoanBtn" class="btn btn-primary-gradient w-100 mb-2">
+                <i class="bi bi-calculator me-1"></i>{{ tr.loan_calc_btn | default('Рассчитать' if lang != 'uz' else 'Hisoblash') }}
+            </button>
+            <button type="button" id="toggleScheduleBtn" class="btn btn-outline-primary w-100 rounded-3 fw-semibold">
+                <i class="bi bi-calendar-week me-1"></i>{{ tr.loan_schedule_btn | default('График платежей' if lang != 'uz' else "To'lovlar grafigi") }}
+            </button>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card-modern p-4 h-100">
+            <div class="p-3 p-md-4 rounded-4 mb-3 loan-payoff-box">
+                <div class="small text-secondary mb-1">
+                    {{ tr.loan_full_payoff_label | default('Сумма для полного закрытия на выбранную дату' if lang != 'uz' else "Tanlangan sanaga to'liq yopish summasi") }}
+                </div>
+                <div class="fw-bold fs-2 text-primary mb-2" id="loanFullPayoff">0 {{ tr.currency | default("so'm" if lang == 'uz' else 'сум') }}</div>
+                <div class="d-flex justify-content-between flex-wrap gap-2 small">
+                    <span>
+                        <span class="text-secondary">{{ tr.loan_principal_left | default('Остаток основного долга' if lang != 'uz' else 'Asosiy qarz qoldig‘i') }}:</span>
+                        <strong id="loanPrincipalLeft">0 {{ tr.currency | default("so'm" if lang == 'uz' else 'сум') }}</strong>
+                    </span>
+                    <span>
+                        <span class="text-secondary">{{ tr.loan_accrued_interest | default('Начисленные проценты на эту дату' if lang != 'uz' else 'Shu sanagacha hisoblangan foiz') }}:</span>
+                        <strong class="text-danger" id="loanAccruedInterest">0 {{ tr.currency | default("so'm" if lang == 'uz' else 'сум') }}</strong>
+                    </span>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-3 text-center">
+                <div class="col-md-4">
+                    <div class="loan-metric-card h-100 d-flex flex-column justify-content-center">
+                        <div class="small text-secondary mb-1">
+                            {{ tr.loan_monthly_payment | default('Ежемесячный платёж' if lang != 'uz' else "Oylik to'lov") }}
+                        </div>
+                        <div class="fw-bold fs-5" id="loanMonthlyPayment">0 {{ tr.currency | default("so'm" if lang == 'uz' else 'сум') }}</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="loan-metric-card h-100 d-flex flex-column justify-content-center">
+                        <div class="small text-secondary mb-1">
+                            {{ tr.loan_total_payment | default('Всего выплат по графику' if lang != 'uz' else "Jadval bo'yicha jami to'lov") }}
+                        </div>
+                        <div class="fw-bold fs-5" id="loanTotalPayment">0 {{ tr.currency | default("so'm" if lang == 'uz' else 'сум') }}</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="loan-metric-card h-100 d-flex flex-column justify-content-center">
+                        <div class="small text-secondary mb-1">
+                            {{ tr.loan_total_interest | default('Переплата по процентам' if lang != 'uz' else "Ortiqcha foiz to'lovi") }}
+                        </div>
+                        <div class="fw-bold fs-5 text-danger" id="loanTotalInterest">0 {{ tr.currency | default("so'm" if lang == 'uz' else 'сум') }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="loanScheduleWrapper" style="display: none;" class="mt-3">
+                <h6 class="fw-bold text-secondary small text-uppercase mb-2">
+                    {{ tr.loan_schedule_title | default('График платежей' if lang != 'uz' else "To'lovlar grafigi") }}
+                </h6>
+                <div class="table-responsive" style="max-height: 320px; overflow-y: auto;">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                            <tr class="text-secondary small">
+                                <th>#</th>
+                                <th>{{ tr.col_date | default('Дата' if lang != 'uz' else 'Sana') }}</th>
+                                <th>{{ tr.loan_col_payment | default('Платёж' if lang != 'uz' else "To'lov") }}</th>
+                                <th>{{ tr.loan_col_principal | default('Основной долг' if lang != 'uz' else 'Asosiy qarz') }}</th>
+                                <th>{{ tr.loan_col_interest | default('Проценты' if lang != 'uz' else 'Foiz') }}</th>
+                                <th>{{ tr.loan_col_balance | default('Остаток' if lang != 'uz' else 'Qoldiq') }}</th>
+                            </tr>
+                        </thead>
+                        <tbody id="loanScheduleBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .loan-payoff-box {
+        background: rgba(99, 102, 241, 0.1);
+        border: 1px solid rgba(99, 102, 241, 0.25);
+    }
+
+    .loan-metric-card {
+        background: #0b1120;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        color: #f8fafc;
+        border-radius: 1rem;
+        padding: 1rem;
+    }
+
+    html[data-bs-theme="light"] .loan-payoff-box {
+        background: rgba(99, 102, 241, 0.08);
+        border-color: rgba(99, 102, 241, 0.25);
+    }
+
+    html[data-bs-theme="light"] .loan-metric-card {
+        background: #f8fafc;
+        border-color: #cbd5e1;
+        color: #0f172a;
+    }
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    const currentLang = {{ lang | default('ru') | tojson }};
+    const currency = {{ tr.currency | default("so'm" if lang == 'uz' else 'сум') | tojson }};
+    const amountEl = document.getElementById('loanAmountInput');
+    const termEl = document.getElementById('loanTermInput');
+    const rateEl = document.getElementById('loanRateInput');
+    const startEl = document.getElementById('loanStartDateInput');
+    const payoffEl = document.getElementById('loanPayoffDateInput');
+    const calcBtn = document.getElementById('calcLoanBtn');
+    const scheduleBtn = document.getElementById('toggleScheduleBtn');
+    const scheduleWrapper = document.getElementById('loanScheduleWrapper');
+    const scheduleBody = document.getElementById('loanScheduleBody');
+
+    if (!amountEl || !termEl || !rateEl) return;
+
+    function parseNum(str) {
+        const cleaned = String(str || '0').replace(/\s+/g, '').replace(',', '.');
+        const val = parseFloat(cleaned);
+        return isNaN(val) ? 0 : val;
+    }
+
+    function fmtMoney(val) {
+        const rounded = Math.round(Number(val || 0));
+        return rounded.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ' + currency;
+    }
+
+    function parseRuDate(str) {
+        const parts = String(str || '').trim().split('.');
+        if (parts.length !== 3) return null;
+        const d = parseInt(parts[0], 10);
+        const m = parseInt(parts[1], 10) - 1;
+        const y = parseInt(parts[2], 10);
+        const dt = new Date(y, m, d);
+        if (dt.getFullYear() !== y || dt.getMonth() !== m || dt.getDate() !== d) return null;
+        return dt;
+    }
+
+    function fmtRuDate(dt) {
+        const dd = String(dt.getDate()).padStart(2, '0');
+        const mm = String(dt.getMonth() + 1).padStart(2, '0');
+        const yyyy = dt.getFullYear();
+        return `${dd}.${mm}.${yyyy}`;
+    }
+
+    function calculateLoan() {
+        const principal = Math.max(0, parseNum(amountEl.value));
+        const months = Math.max(1, parseInt(termEl.value, 10) || 1);
+        const annualRate = Math.max(0, parseNum(rateEl.value));
+        const monthlyRate = annualRate / 100 / 12;
+
+        let monthlyPayment = 0;
+        if (monthlyRate > 0) {
+            const factor = Math.pow(1 + monthlyRate, months);
+            monthlyPayment = principal * (monthlyRate * factor) / (factor - 1);
+        } else {
+            monthlyPayment = principal / months;
+        }
+
+        const totalPayment = monthlyPayment * months;
+        const totalInterest = Math.max(0, totalPayment - principal);
+
+        const startDate = parseRuDate(startEl.value) || new Date();
+        const payoffDate = parseRuDate(payoffEl.value) || new Date();
+        const diffDays = Math.max(0, Math.round((payoffDate - startDate) / (1000 * 60 * 60 * 24)));
+        const accruedInterest = principal * (annualRate / 100) * (diffDays / 365);
+        const fullPayoff = principal + accruedInterest;
+
+        document.getElementById('loanFullPayoff').textContent = fmtMoney(fullPayoff);
+        document.getElementById('loanPrincipalLeft').textContent = fmtMoney(principal);
+        document.getElementById('loanAccruedInterest').textContent = fmtMoney(accruedInterest);
+        document.getElementById('loanMonthlyPayment').textContent = fmtMoney(monthlyPayment);
+        document.getElementById('loanTotalPayment').textContent = fmtMoney(totalPayment);
+        document.getElementById('loanTotalInterest').textContent = fmtMoney(totalInterest);
+
+        if (scheduleBody) {
+            scheduleBody.innerHTML = '';
+            let balance = principal;
+            for (let i = 1; i <= months; i++) {
+                const interestPart = balance * monthlyRate;
+                const principalPart = Math.min(balance, monthlyPayment - interestPart);
+                const actualPayment = principalPart + interestPart;
+                balance = Math.max(0, balance - principalPart);
+
+                const payDt = new Date(startDate.getFullYear(), startDate.getMonth() + i, startDate.getDate());
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${i}</td>
+                    <td>${fmtRuDate(payDt)}</td>
+                    <td class="fw-semibold">${fmtMoney(actualPayment)}</td>
+                    <td>${fmtMoney(principalPart)}</td>
+                    <td class="text-danger">${fmtMoney(interestPart)}</td>
+                    <td>${fmtMoney(balance)}</td>
+                `;
+                scheduleBody.appendChild(tr);
+            }
+        }
+    }
+
+    if (calcBtn) {
+        calcBtn.addEventListener('click', calculateLoan);
+    }
+
+    if (scheduleBtn && scheduleWrapper) {
+        scheduleBtn.addEventListener('click', function() {
+            const isHidden = scheduleWrapper.style.display === 'none';
+            scheduleWrapper.style.display = isHidden ? 'block' : 'none';
+        });
+    }
+
+    [amountEl, termEl, rateEl, startEl, payoffEl].forEach(el => {
+        el.addEventListener('change', calculateLoan);
+    });
+
+    calculateLoan();
+});
+</script>

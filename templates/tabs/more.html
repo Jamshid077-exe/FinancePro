@@ -1,0 +1,13 @@
+{% if active_sub == 'subscriptions' %}
+    {% include 'tabs/more_subscriptions.html' %}
+{% elif active_sub == 'debts' %}
+    {% include 'tabs/more_debts.html' %}
+{% elif active_sub == 'categories' %}
+    {% include 'tabs/more_categories.html' %}
+{% elif active_sub == 'loan' %}
+    {% include 'tabs/more_loan.html' %}
+{% elif active_sub == 'profile' %}
+    {% include 'tabs/more_profile.html' %}
+{% else %}
+    {% include 'tabs/more_debts.html' %}
+{% endif %}

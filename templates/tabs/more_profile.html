@@ -1,0 +1,176 @@
+<div class="row g-4">
+    <!-- Данные о пользователе -->
+    <div class="col-lg-6">
+        <div class="card-modern p-4 h-100">
+            <h5 class="fw-bold mb-3 d-flex align-items-center gap-2">
+                <i class="bi bi-person-vcard-fill text-primary"></i>
+                <span>{% if lang == 'uz' %}Foydalanuvchi ma'lumotlari{% else %}Данные о пользователе{% endif %}</span>
+            </h5>
+
+            <div class="d-flex flex-column gap-2 small">
+                <div class="d-flex justify-content-between align-items-center p-3 rounded-3" style="background: rgba(99, 102, 241, 0.08); border: 1px solid rgba(99, 102, 241, 0.2);">
+                    <span class="text-secondary">{% if lang == 'uz' %}Login{% else %}Логин{% endif %}</span>
+                    <strong class="fs-6">{{ current_user.username }}</strong>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center p-3 rounded-3" style="background: rgba(99, 102, 241, 0.06); border: 1px solid rgba(148, 163, 184, 0.16);">
+                    <span class="text-secondary">ID</span>
+                    <strong>#{{ current_user.id }}</strong>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center p-3 rounded-3" style="background: rgba(99, 102, 241, 0.06); border: 1px solid rgba(148, 163, 184, 0.16);">
+                    <span class="text-secondary">{% if lang == 'uz' %}Rol{% else %}Роль{% endif %}</span>
+                    {% if current_user.is_admin %}
+                        <span class="badge bg-warning text-dark rounded-pill px-3 py-1 fw-bold">
+                            {% if lang == 'uz' %}Administrator{% else %}Администратор{% endif %}
+                        </span>
+                    {% else %}
+                        <span class="badge bg-primary bg-opacity-15 text-primary rounded-pill px-3 py-1 fw-semibold">
+                            {% if lang == 'uz' %}Foydalanuvchi{% else %}Пользователь{% endif %}
+                        </span>
+                    {% endif %}
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center p-3 rounded-3" style="background: rgba(99, 102, 241, 0.06); border: 1px solid rgba(148, 163, 184, 0.16);">
+                    <span class="text-secondary">{% if lang == 'uz' %}Ro'yxatdan o'tgan sana{% else %}Дата регистрации{% endif %}</span>
+                    <strong>{{ current_user.created_at.strftime('%d.%m.%Y %H:%M') if current_user.created_at else '—' }}</strong>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center p-3 rounded-3" style="background: rgba(99, 102, 241, 0.06); border: 1px solid rgba(148, 163, 184, 0.16);">
+                    <span class="text-secondary">{% if lang == 'uz' %}Qurilma{% else %}Устройство{% endif %}</span>
+                    <strong class="text-end">{{ current_user.device_info or '—' }}</strong>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center p-3 rounded-3" style="background: rgba(99, 102, 241, 0.06); border: 1px solid rgba(148, 163, 184, 0.16);">
+                    <span class="text-secondary">Telegram</span>
+                    <strong>
+                        {% if current_user.telegram_chat_id %}
+                            {% if lang == 'uz' %}Ulangan{% else %}Подключён{% endif %}
+                        {% else %}
+                            {% if lang == 'uz' %}Ulanmagan{% else %}Не подключён{% endif %}
+                        {% endif %}
+                    </strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Настройки: язык, тема, безопасность/пароль, связь с разработчиком, бот, админ-панель и выход -->
+    <div class="col-lg-6">
+        <div class="card-modern p-4 h-100 d-flex flex-column justify-content-between gap-4">
+            <div class="d-flex flex-column gap-4">
+                <!-- Выбор языка -->
+                <div>
+                    <label class="form-label small fw-bold text-secondary text-uppercase mb-2 d-block">
+                        <i class="bi bi-translate text-primary me-1"></i>
+                        {% if lang == 'uz' %}Tilni tanlash{% else %}Выбор языка{% endif %}
+                    </label>
+                    <div class="d-flex gap-2">
+                        <a href="{{ url_for('set_lang', lang_code='ru') }}" class="btn flex-fill py-2 rounded-3 fw-semibold {% if lang == 'ru' %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+                            🇷🇺 Русский
+                        </a>
+                        <a href="{{ url_for('set_lang', lang_code='uz') }}" class="btn flex-fill py-2 rounded-3 fw-semibold {% if lang == 'uz' %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+                            🇺🇿 O'zbekcha
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Смена темы ночная / светлая -->
+                <div>
+                    <label class="form-label small fw-bold text-secondary text-uppercase mb-2 d-block">
+                        <i class="bi bi-circle-half text-warning me-1"></i>
+                        {% if lang == 'uz' %}Mavzu (tungi / kunduzgi){% else %}Тема (ночная / светлая){% endif %}
+                    </label>
+                    <button type="button" id="themeToggleBtn" class="btn btn-outline-primary w-100 py-2 rounded-3 fw-semibold d-flex align-items-center justify-content-center gap-2">
+                        <i id="themeIcon" class="bi bi-sun-fill text-warning"></i>
+                        <span id="profileThemeLabel">
+                            {% if lang == 'uz' %}Mavzuni almashtirish{% else %}Переключить тему{% endif %}
+                        </span>
+                    </button>
+                </div>
+
+                <!-- Смена пароля через Telegram-бота -->
+                <div>
+                    <label class="form-label small fw-bold text-secondary text-uppercase mb-2 d-block">
+                        <i class="bi bi-key-fill text-primary me-1"></i>
+                        {% if lang == 'uz' %}Xavfsizlik{% else %}Безопасность{% endif %}
+                    </label>
+                    <button type="button" id="toggleChangePassBoxBtn" class="btn btn-outline-primary w-100 py-2 rounded-3 fw-semibold d-flex align-items-center justify-content-center gap-2">
+                        <i class="bi bi-shield-lock"></i>
+                        <span>{% if lang == 'uz' %}Parolni o'zgartirish{% else %}Сменить пароль{% endif %}</span>
+                    </button>
+
+                    <div id="tgChangePassBox" class="mt-2 p-3 rounded-3" style="display: none; background: rgba(99, 102, 241, 0.08); border: 1px solid rgba(99, 102, 241, 0.25);">
+                        <div class="small mb-3">
+                            {% if lang == 'uz' %}
+                                Parolni o‘zgartirish uchun Telegram-bot orqali avtorizatsiyadan o‘tish kerak — bu akkauntingizni ruxsatsiz o‘zgarishlardan himoya qiladi. Botga kiring, akkauntingizga ulaning va hisob bo‘limida parolni o‘zgartiring.
+                            {% else %}
+                                Для смены пароля нужна авторизация через Telegram-бота — так мы защищаем аккаунт от взлома и несанкционированного доступа. Перейдите в бота, войдите в аккаунт и нажмите кнопку смены пароля в разделе аккаунта.
+                            {% endif %}
+                        </div>
+                        <a href="https://t.me/FinanceProAgent" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-primary rounded-3 px-3">
+                            <i class="bi bi-robot me-1"></i>
+                            {% if lang == 'uz' %}@FinanceProAgent botiga o'tish{% else %}Перейти в @FinanceProAgent{% endif %}
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Связь с разработчиком и Telegram-бот -->
+                <div>
+                    <label class="form-label small fw-bold text-secondary text-uppercase mb-2 d-block">
+                        <i class="bi bi-code-slash text-info me-1"></i>
+                        {% if lang == 'uz' %}Dasturchi bilan bog'lanish{% else %}Связь с разработчиком{% endif %}
+                    </label>
+                    <div class="d-flex flex-column gap-2">
+                        <div class="d-flex justify-content-between align-items-center p-3 rounded-3" style="background: rgba(99, 102, 241, 0.08); border: 1px solid rgba(99, 102, 241, 0.2);">
+                            <span class="fw-semibold">Telegram: @User9n</span>
+                            <a href="https://t.me/User9n" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary rounded-3 px-3">
+                                <i class="bi bi-send me-1"></i>Telegram
+                            </a>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center p-3 rounded-3" style="background: rgba(99, 102, 241, 0.06); border: 1px solid rgba(148, 163, 184, 0.16);">
+                            <span class="fw-semibold">
+                                {% if lang == 'uz' %}Telegram bot:{% else %}Telegram-бот:{% endif %} @FinanceProAgent
+                            </span>
+                            <a href="https://t.me/FinanceProAgent" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary rounded-3 px-3">
+                                <i class="bi bi-robot me-1"></i>Bot
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Админ-панель только для администраторов -->
+                {% if current_user.is_admin %}
+                <div class="p-3 rounded-4" style="background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.35);">
+                    <div class="small fw-bold text-warning mb-2">
+                        <i class="bi bi-shield-lock-fill me-1"></i>
+                        {% if lang == 'uz' %}Administrator bo'limi{% else %}Доступ администратора{% endif %}
+                    </div>
+                    <a href="{{ url_for('admin_panel') }}" class="btn btn-warning text-dark w-100 py-2 rounded-3 fw-bold">
+                        <i class="bi bi-shield-lock-fill me-1"></i>{{ tr.admin_panel }}
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="pt-3 border-top border-secondary border-opacity-25">
+                <a href="{{ url_for('logout') }}" class="btn btn-danger w-100 py-2 rounded-3 fw-bold">
+                    <i class="bi bi-box-arrow-right me-1"></i>{{ tr.logout }}
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function() {
+    const btn = document.getElementById('toggleChangePassBoxBtn');
+    const box = document.getElementById('tgChangePassBox');
+    if (btn && box) {
+        btn.addEventListener('click', function() {
+            const isHidden = box.style.display === 'none';
+            box.style.display = isHidden ? 'block' : 'none';
+        });
+    }
+})();
+</script>

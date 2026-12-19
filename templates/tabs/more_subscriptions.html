@@ -1,0 +1,204 @@
+<div class="row g-4 mb-4">
+    <div class="col-lg-5">
+        <div class="card-modern p-4">
+            <h5 class="fw-bold mb-3 d-flex align-items-center">
+                <span class="cat-icon bg-primary bg-opacity-10 text-primary me-2" style="width:36px;height:36px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;">
+                    <i class="bi bi-calendar-plus-fill"></i>
+                </span>
+                {{ tr.add_sub_title }}
+            </h5>
+            <form action="{{ url_for('add_subscription') }}" method="POST">
+                <div class="mb-3">
+                    <label class="form-label small fw-bold text-secondary">{{ tr.sub_name_label }}</label>
+                    <input type="text" name="title" class="form-control" placeholder="Netflix / Spotify / Ucell..." required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-bold text-secondary">{{ tr.sub_amount_label }} ({{ tr.currency | upper }})</label>
+                    <input type="text" name="amount" class="form-control amount-input fw-bold" placeholder="45 000" autocomplete="off" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-bold text-secondary">{{ tr.sub_date_label }}</label>
+                    <input type="text" name="billing_date" id="newSubDate" class="form-control date-picker-input" value="{{ today_str }}" required>
+                    <div id="nextPaymentPreview" class="form-text text-primary small mt-1">
+                        <i class="bi bi-arrow-repeat me-1"></i>{{ tr.sub_next_payment }}
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-bold text-secondary">{{ tr.icon_mode_label }}</label>
+                    <div class="mode-switch-group" role="group">
+                        <input type="radio" class="btn-check" name="icon_mode" id="modePresetSubNew" value="preset" checked onchange="toggleIconMode('SubNew', 'preset')">
+                        <label class="mode-switch-btn" for="modePresetSubNew"><i class="bi bi-grid-3x3-gap"></i><span>{{ tr.mode_preset }}</span></label>
+
+                        <input type="radio" class="btn-check" name="icon_mode" id="modeUrlSubNew" value="url" onchange="toggleIconMode('SubNew', 'url')">
+                        <label class="mode-switch-btn" for="modeUrlSubNew"><i class="bi bi-link-45deg"></i><span>{{ tr.mode_url }}</span></label>
+                    </div>
+                </div>
+
+                <div id="presetBlockSubNew">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-secondary">{{ tr.choose_icon }}</label>
+                        <div class="row g-2">
+                            {% for icon in preset_icons %}
+                            <div class="col-3">
+                                <label class="icon-grid-option w-100" title="{{ icon.label }}">
+                                    <input type="radio" name="preset_icon" value="{{ icon.class }}" {% if loop.first %}checked{% endif %}>
+                                    <div class="icon-grid-box"><i class="bi {{ icon.class }}"></i></div>
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold text-secondary">{{ tr.icon_color }}</label>
+                        <select name="color" class="form-select">
+                            <option value="primary">🔵 Primary</option>
+                            <option value="success">🟢 Success</option>
+                            <option value="warning">🟡 Warning</option>
+                            <option value="danger">🔴 Danger</option>
+                            <option value="info">🩵 Info</option>
+                            <option value="secondary">⚪ Secondary</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="urlBlockSubNew" class="mb-4 p-3 rounded-4" style="display: none; background: rgba(99, 102, 241, 0.08); border: 1px solid rgba(99, 102, 241, 0.25);">
+                    <label class="form-label small fw-bold text-secondary">{{ tr.url_label }}</label>
+                    <input type="url" name="custom_url" class="form-control" placeholder="https://example.com/logo.png">
+                    <div class="form-text text-secondary small mt-1">
+                        {% if lang == 'uz' %}Rasm havolasini (PNG, SVG, JPG) kiriting{% else %}Вставьте прямую ссылку на картинку (PNG, SVG, JPG){% endif %}
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary-gradient w-100">
+                    <i class="bi bi-check2-circle me-1"></i> {{ tr.save_sub_btn }}
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card-modern p-4">
+            <h5 class="fw-bold mb-1">{{ tr.active_subs_title }}</h5>
+            <p class="text-muted small mb-3">
+                {% if lang == 'uz' %}Har 30 kunda to'lovni belgilang yoki sozlang.{% else %}Отмечайте оплату (+30 дней) или редактируйте данные подписки.{% endif %}
+            </p>
+
+            <div class="d-flex flex-column gap-3">
+                {% for s in subscriptions %}
+                <div class="p-3 rounded-4" style="background: rgba(99, 102, 241, 0.05); border: 1px solid rgba(148, 163, 184, 0.16);">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                        <div class="d-flex align-items-center">
+                            {{ render_cat_icon(s.icon_type, s.icon_value, s.color) }}
+                            <div>
+                                <div class="fw-bold fs-6">{{ s.title }}</div>
+                                <div class="text-primary fw-bold small">{{ s.amount | space_format }} {{ tr.currency }}</div>
+                                <div class="text-muted small mt-1">
+                                    <span><i class="bi bi-calendar-event me-1"></i>{{ tr.billing_date_label }}: <strong>{{ s.billing_date.strftime('%d.%m.%Y') }}</strong></span>
+                                    <span class="mx-1">|</span>
+                                    <span><i class="bi bi-arrow-repeat me-1"></i>{{ tr.next_payment_label }}: <strong>{{ s.billing_date | add_days(30) }}</strong></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex align-items-center gap-1">
+                            <form action="{{ url_for('pay_subscription', sub_id=s.id) }}" method="POST" class="d-inline">
+                                <button type="submit" class="btn btn-success btn-sm rounded-3 fw-bold px-3" title="{{ tr.next_payment_label }}">
+                                    <i class="bi bi-check-lg me-1"></i>{% if lang == 'uz' %}To'landi{% else %}Оплачено{% endif %}
+                                </button>
+                            </form>
+                            <button class="btn btn-outline-primary btn-sm rounded-3" data-bs-toggle="modal" data-bs-target="#editSubModal{{ s.id }}" title="{{ tr.btn_configure }}">
+                                <i class="bi bi-sliders"></i>
+                            </button>
+                            <form action="{{ url_for('delete_subscription', sub_id=s.id) }}" method="POST" class="d-inline" onsubmit="return confirm('{% if lang == "uz" %}Obunani o‘chirish?{% else %}Удалить подписку?{% endif %}');">
+                                <button type="submit" class="btn btn-outline-danger btn-sm rounded-3" title="{{ tr.btn_cancel }}">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Модальное окно редактирования подписки -->
+                <div class="modal fade text-start" id="editSubModal{{ s.id }}" tabindex="-1" aria-hidden="true">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content border-0 shadow-lg rounded-4">
+                            <div class="modal-header border-0 pb-0">
+                                <h5 class="modal-title fw-bold">{{ s.title }}</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <form action="{{ url_for('edit_subscription', sub_id=s.id) }}" method="POST">
+                                <div class="modal-body p-4">
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold text-secondary">{{ tr.sub_name_label }}</label>
+                                        <input type="text" name="title" class="form-control" value="{{ s.title }}" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold text-secondary">{{ tr.sub_amount_label }} ({{ tr.currency | upper }})</label>
+                                        <input type="text" name="amount" class="form-control amount-input fw-bold" value="{{ s.amount | space_format }}" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold text-secondary">{{ tr.sub_date_label }}</label>
+                                        <input type="text" name="billing_date" class="form-control date-picker-input" value="{{ s.billing_date.strftime('%d.%m.%Y') }}" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold text-secondary">{{ tr.icon_mode_label }}</label>
+                                        <div class="mode-switch-group" role="group">
+                                            <input type="radio" class="btn-check" name="icon_mode" id="modePresetSub{{ s.id }}" value="preset" {% if s.icon_type != 'url' %}checked{% endif %} onchange="toggleIconMode('Sub{{ s.id }}', 'preset')">
+                                            <label class="mode-switch-btn" for="modePresetSub{{ s.id }}"><i class="bi bi-grid-3x3-gap"></i><span>{{ tr.mode_preset }}</span></label>
+
+                                            <input type="radio" class="btn-check" name="icon_mode" id="modeUrlSub{{ s.id }}" value="url" {% if s.icon_type == 'url' %}checked{% endif %} onchange="toggleIconMode('Sub{{ s.id }}', 'url')">
+                                            <label class="mode-switch-btn" for="modeUrlSub{{ s.id }}"><i class="bi bi-link-45deg"></i><span>{{ tr.mode_url }}</span></label>
+                                        </div>
+                                    </div>
+                                    <div id="presetBlockSub{{ s.id }}" style="{% if s.icon_type == 'url' %}display:none;{% endif %}">
+                                        <div class="mb-3">
+                                            <label class="form-label small fw-bold text-secondary">{{ tr.choose_icon }}</label>
+                                            <div class="row g-2">
+                                                {% for icon in preset_icons %}
+                                                <div class="col-3">
+                                                    <label class="icon-grid-option w-100">
+                                                        <input type="radio" name="preset_icon" value="{{ icon.class }}" {% if s.icon_value == icon.class or (s.icon_type == 'url' and loop.first) %}checked{% endif %}>
+                                                        <div class="icon-grid-box"><i class="bi {{ icon.class }}"></i></div>
+                                                    </label>
+                                                </div>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+                                        <div class="mb-2">
+                                            <label class="form-label small fw-bold text-secondary">{{ tr.icon_color }}</label>
+                                            <select name="color" class="form-select">
+                                                <option value="primary" {% if s.color == 'primary' %}selected{% endif %}>🔵 Primary</option>
+                                                <option value="success" {% if s.color == 'success' %}selected{% endif %}>🟢 Success</option>
+                                                <option value="warning" {% if s.color == 'warning' %}selected{% endif %}>🟡 Warning</option>
+                                                <option value="danger" {% if s.color == 'danger' %}selected{% endif %}>🔴 Danger</option>
+                                                <option value="info" {% if s.color == 'info' %}selected{% endif %}>🩵 Info</option>
+                                                <option value="secondary" {% if s.color == 'secondary' %}selected{% endif %}>⚪ Secondary</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div id="urlBlockSub{{ s.id }}" style="{% if s.icon_type != 'url' %}display:none;{% endif %}">
+                                        <label class="form-label small fw-bold text-secondary">{{ tr.url_label }}</label>
+                                        <input type="url" name="custom_url" class="form-control" placeholder="https://example.com/logo.png" value="{% if s.icon_type == 'url' %}{{ s.icon_value }}{% endif %}">
+                                    </div>
+                                </div>
+                                <div class="modal-footer border-0 pt-0">
+                                    <button type="button" class="btn btn-secondary rounded-3" data-bs-dismiss="modal">{{ tr.btn_cancel }}</button>
+                                    <button type="submit" class="btn btn-primary-gradient px-4">{{ tr.btn_save }}</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div class="text-center text-muted py-5">
+                    <i class="bi bi-calendar-x fs-1 d-block mb-2 opacity-50"></i>
+                    <p class="mb-0">{{ tr.no_subs }}</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,77 @@
+<div class="row justify-content-center">
+    <div class="col-lg-6 col-md-8">
+        {% if upcoming_subscriptions %}
+            <div class="mb-3">
+                {% for item in upcoming_subscriptions %}
+                    {% set s = item.sub %}
+                    {% set d_left = item.days_left %}
+                    <div class="reminder-banner mb-2 d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <div class="d-flex align-items-center">
+                            {{ render_cat_icon(s.icon_type, s.icon_value, s.color) }}
+                            <div>
+                                <div class="fw-bold"><i class="bi bi-bell-fill text-danger me-1"></i>Скоро оплата подписки «{{ s.title }}»!</div>
+                                <div class="small">Сумма: <strong>{{ s.amount | space_format }} {{ tr.currency }}</strong> | Дата: <strong>{{ s.billing_date.strftime('%d.%m.%Y') }}</strong></div>
+                            </div>
+                        </div>
+                        <form action="{{ url_for('pay_subscription', sub_id=s.id) }}" method="POST" class="m-0">
+                            <button type="submit" class="btn btn-success btn-sm fw-bold rounded-3 px-3"><i class="bi bi-check-lg me-1"></i>Оплачено</button>
+                        </form>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="hero-balance-card p-4 text-center mb-4">
+            <div class="d-inline-flex align-items-center mb-2 opacity-75">
+                <i class="bi bi-wallet2 me-2"></i>
+                <span class="text-uppercase small fw-bold" style="letter-spacing: 1px;">{{ tr.total_balance }}</span>
+            </div>
+            <h1 class="fw-bold mb-0" style="letter-spacing: -1px; font-size: calc(2rem + 1vw);">
+                {{ balance | space_format }} <span class="fs-4 fw-normal opacity-75">{{ tr.currency }}</span>
+            </h1>
+        </div>
+
+        <div class="card-modern p-4">
+            <h5 class="fw-bold mb-3 d-flex align-items-center">
+                <span class="cat-icon bg-primary bg-opacity-10 text-primary me-2" style="width:36px;height:36px;"><i class="bi bi-plus-lg"></i></span>
+                {{ tr.new_record }}
+            </h5>
+            <form method="POST" action="{{ url_for('dashboard') }}">
+                <div class="mb-3">
+                    <label class="form-label small fw-bold text-secondary">{{ tr.op_type }}</label>
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <input type="radio" class="btn-check" name="type" id="typeExpense" value="Расход" checked>
+                            <label class="btn btn-outline-danger w-100 fw-bold rounded-3 py-2" for="typeExpense"><i class="bi bi-arrow-up-right me-1"></i> {{ tr.expense }}</label>
+                        </div>
+                        <div class="col-6">
+                            <input type="radio" class="btn-check" name="type" id="typeIncome" value="Доход">
+                            <label class="btn btn-outline-success w-100 fw-bold rounded-3 py-2" for="typeIncome"><i class="bi bi-arrow-down-left me-1"></i> {{ tr.income }}</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-bold text-secondary">{{ tr.amount_label }}</label>
+                    <input type="text" name="amount" class="form-control amount-input fs-3 fw-bold text-center" placeholder="50 000" autocomplete="off" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-bold text-secondary">{{ tr.category }}</label>
+                    <select name="category" class="form-select" required>
+                        {% for cat in categories %}
+                            <option value="{{ cat.name }}">{{ cat.name | tr_cat }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label small fw-bold text-secondary">{{ tr.date }}</label>
+                    <input type="text" name="date" class="form-control date-picker-input" value="{{ today_str }}" placeholder="ДД.ММ.ГГГГ" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary-gradient w-100 py-3 fs-6"><i class="bi bi-check2-circle me-1"></i> {{ tr.save_op }}</button>
+            </form>
+        </div>
+    </div>
+</div>

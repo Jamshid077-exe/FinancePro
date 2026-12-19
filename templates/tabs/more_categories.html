@@ -1,0 +1,174 @@
+<div class="row g-4 mb-4">
+    <div class="col-lg-5">
+        <div class="card-modern p-4">
+            <h5 class="fw-bold mb-3 d-flex align-items-center">
+                <span class="cat-icon bg-primary bg-opacity-10 text-primary me-2" style="width:36px;height:36px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;"><i class="bi bi-magic"></i></span>
+                {{ tr.create_cat }}
+            </h5>
+            <form action="{{ url_for('add_category') }}" method="POST">
+                <div class="mb-3">
+                    <label class="form-label small fw-bold text-secondary">{{ tr.cat_name_label }}</label>
+                    <input type="text" name="category_name" class="form-control" placeholder="Такси / Кафе / Кино..." required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-bold text-secondary">{{ tr.monthly_limit_label }}</label>
+                    <input type="text" name="monthly_limit" class="form-control amount-input fw-bold" placeholder="1 000 000" value="0" autocomplete="off">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-bold text-secondary">{{ tr.icon_mode_label }}</label>
+                    <div class="mode-switch-group" role="group">
+                        <input type="radio" class="btn-check" name="icon_mode" id="modePresetNew" value="preset" checked onchange="toggleIconMode('New', 'preset')">
+                        <label class="mode-switch-btn" for="modePresetNew"><i class="bi bi-grid-3x3-gap"></i><span>{{ tr.mode_preset }}</span></label>
+
+                        <input type="radio" class="btn-check" name="icon_mode" id="modeUrlNew" value="url" onchange="toggleIconMode('New', 'url')">
+                        <label class="mode-switch-btn" for="modeUrlNew"><i class="bi bi-link-45deg"></i><span>{{ tr.mode_url }}</span></label>
+                    </div>
+                </div>
+                <div id="presetBlockNew">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-secondary">{{ tr.choose_icon }}</label>
+                        <div class="row g-2">
+                            {% for icon in preset_icons %}
+                            <div class="col-3">
+                                <label class="icon-grid-option w-100" title="{{ icon.label }}">
+                                    <input type="radio" name="preset_icon" value="{{ icon.class }}" {% if loop.first %}checked{% endif %}>
+                                    <div class="icon-grid-box"><i class="bi {{ icon.class }}"></i></div>
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label small fw-bold text-secondary">{{ tr.icon_color }}</label>
+                        <select name="color" class="form-select">
+                            <option value="primary">🔵 Primary</option>
+                            <option value="success">🟢 Success</option>
+                            <option value="warning">🟡 Warning</option>
+                            <option value="danger">🔴 Danger</option>
+                            <option value="info">🩵 Info</option>
+                            <option value="secondary">⚪ Secondary</option>
+                        </select>
+                    </div>
+                </div>
+                <div id="urlBlockNew" style="display: none;" class="mb-4 p-3 rounded-4" style="background: #090d16; border: 1px solid rgba(99,102,241,0.3);">
+                    <label class="form-label small fw-bold text-secondary">{{ tr.url_label }}</label>
+                    <input type="url" name="custom_url" class="form-control" placeholder="https://example.com/icon.png">
+                    <div class="form-text text-secondary small mt-1">
+                        {% if lang == 'uz' %}Rasm havolasini (PNG, SVG, JPG) kiriting{% else %}Вставьте прямую ссылку на картинку (PNG, SVG, JPG){% endif %}
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary-gradient w-100"><i class="bi bi-check2-circle me-1"></i> {{ tr.save_cat_btn }}</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card-modern p-4">
+            <h5 class="fw-bold mb-1">{{ tr.your_cats }}</h5>
+            <p class="text-muted small mb-3">{{ tr.your_cats_sub }}</p>
+            <div class="table-responsive">
+                <table class="table align-middle table-hover">
+                    <thead>
+                        <tr class="text-secondary small">
+                            <th>{{ tr.col_cat_name }}</th>
+                            <th>{{ tr.col_budget }}</th>
+                            <th class="text-end">{{ tr.col_actions }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cat in categories %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center fw-bold">
+                                    {{ render_cat_icon(cat.icon_type, cat.icon_value, cat.color) }}
+                                    {{ cat.name | tr_cat }}
+                                </div>
+                            </td>
+                            <td>
+                                {% if cat.monthly_limit and cat.monthly_limit > 0 %}
+                                    <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-3 py-2 fw-bold">{{ cat.monthly_limit | space_format }} {{ tr.currency }}</span>
+                                {% else %}
+                                    <span class="text-muted small">{{ tr.limit_not_set }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <button class="btn btn-outline-primary btn-sm rounded-3 me-1" data-bs-toggle="modal" data-bs-target="#editCatModal{{ cat.id }}"><i class="bi bi-sliders"></i></button>
+                                <form action="{{ url_for('delete_category', cat_id=cat.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Удалить категорию?');">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm rounded-3"><i class="bi bi-trash"></i></button>
+                                </form>
+
+                                <div class="modal fade text-start" id="editCatModal{{ cat.id }}" tabindex="-1" aria-hidden="true">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content border-0 shadow-lg rounded-4">
+                                            <div class="modal-header border-0 pb-0">
+                                                <h5 class="modal-title fw-bold">{{ cat.name | tr_cat }}</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <form action="{{ url_for('edit_category', cat_id=cat.id) }}" method="POST">
+                                                <div class="modal-body p-4">
+                                                    <div class="mb-3">
+                                                        <label class="form-label small fw-bold text-secondary">{{ tr.cat_name_label }}</label>
+                                                        <input type="text" name="category_name" class="form-control" value="{{ cat.name }}" required>
+                                                    </div>
+                                                    <div class="mb-3">
+                                                        <label class="form-label small fw-bold text-secondary">{{ tr.monthly_limit_label }}</label>
+                                                        <input type="text" name="monthly_limit" class="form-control amount-input fw-bold" value="{{ (cat.monthly_limit or 0) | space_format }}">
+                                                    </div>
+                                                    <div class="mb-3">
+                                                        <label class="form-label small fw-bold text-secondary">{{ tr.icon_mode_label }}</label>
+                                                        <div class="mode-switch-group" role="group">
+                                                            <input type="radio" class="btn-check" name="icon_mode" id="modePreset{{ cat.id }}" value="preset" {% if cat.icon_type != 'url' %}checked{% endif %} onchange="toggleIconMode('{{ cat.id }}', 'preset')">
+                                                            <label class="mode-switch-btn" for="modePreset{{ cat.id }}"><i class="bi bi-grid-3x3-gap"></i><span>{{ tr.mode_preset }}</span></label>
+
+                                                            <input type="radio" class="btn-check" name="icon_mode" id="modeUrl{{ cat.id }}" value="url" {% if cat.icon_type == 'url' %}checked{% endif %} onchange="toggleIconMode('{{ cat.id }}', 'url')">
+                                                            <label class="mode-switch-btn" for="modeUrl{{ cat.id }}"><i class="bi bi-link-45deg"></i><span>{{ tr.mode_url }}</span></label>
+                                                        </div>
+                                                    </div>
+                                                    <div id="presetBlock{{ cat.id }}" style="{% if cat.icon_type == 'url' %}display:none;{% endif %}">
+                                                        <div class="mb-3">
+                                                            <label class="form-label small fw-bold text-secondary">{{ tr.choose_icon }}</label>
+                                                            <div class="row g-2">
+                                                                {% for icon in preset_icons %}
+                                                                <div class="col-3">
+                                                                    <label class="icon-grid-option w-100">
+                                                                        <input type="radio" name="preset_icon" value="{{ icon.class }}" {% if cat.icon_value == icon.class or (cat.icon_type == 'url' and loop.first) %}checked{% endif %}>
+                                                                        <div class="icon-grid-box"><i class="bi {{ icon.class }}"></i></div>
+                                                                    </label>
+                                                                </div>
+                                                                {% endfor %}
+                                                            </div>
+                                                        </div>
+                                                        <div class="mb-2">
+                                                            <label class="form-label small fw-bold text-secondary">{{ tr.icon_color }}</label>
+                                                            <select name="color" class="form-select">
+                                                                <option value="primary" {% if cat.color == 'primary' %}selected{% endif %}>🔵 Primary</option>
+                                                                <option value="success" {% if cat.color == 'success' %}selected{% endif %}>🟢 Success</option>
+                                                                <option value="warning" {% if cat.color == 'warning' %}selected{% endif %}>🟡 Warning</option>
+                                                                <option value="danger" {% if cat.color == 'danger' %}selected{% endif %}>🔴 Danger</option>
+                                                                <option value="info" {% if cat.color == 'info' %}selected{% endif %}>🩵 Info</option>
+                                                                <option value="secondary" {% if cat.color == 'secondary' %}selected{% endif %}>⚪ Secondary</option>
+                                                            </select>
+                                                        </div>
+                                                    </div>
+                                                    <div id="urlBlock{{ cat.id }}" style="{% if cat.icon_type != 'url' %}display:none;{% endif %}">
+                                                        <label class="form-label small fw-bold text-secondary">{{ tr.url_label }}</label>
+                                                        <input type="url" name="custom_url" class="form-control" placeholder="https://example.com/icon.png" value="{% if cat.icon_type == 'url' %}{{ cat.icon_value }}{% endif %}">
+                                                    </div>
+                                                </div>
+                                                <div class="modal-footer border-0 pt-0">
+                                                    <button type="button" class="btn btn-secondary rounded-3" data-bs-dismiss="modal">{{ tr.btn_cancel }}</button>
+                                                    <button type="submit" class="btn btn-primary-gradient px-4">{{ tr.btn_save }}</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

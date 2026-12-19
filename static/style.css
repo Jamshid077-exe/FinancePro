@@ -1,0 +1,135 @@
+:root {
+    --bg-dark-base: #070a13;
+    --bg-card: #0f172a;
+    --bg-card-hover: #1e293b;
+    --border-card: rgba(255, 255, 255, 0.08);
+    --primary-accent: #6366f1;
+    --primary-gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+    --income-color: #10b981;
+    --expense-color: #f43f5e;
+}
+
+body {
+    background-color: var(--bg-dark-base);
+    color: #e2e8f0;
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+}
+
+/* Карточки */
+.card-modern, .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-card);
+    border-radius: 1.25rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    color: #f8fafc;
+}
+
+/* Поля ввода */
+.form-control, .form-select {
+    background-color: #090d16;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #ffffff;
+    border-radius: 0.75rem;
+    padding: 0.75rem 1rem;
+}
+
+.form-control:focus, .form-select:focus {
+    background-color: #0d1424;
+    border-color: #6366f1;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
+    color: #ffffff;
+}
+
+/* Основные кнопки */
+.btn-primary-gradient, .btn-primary {
+    background: var(--primary-gradient);
+    border: none;
+    color: #ffffff;
+    border-radius: 0.75rem;
+    font-weight: 600;
+    padding: 0.75rem 1.25rem;
+    box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+    transition: all 0.2s ease;
+}
+
+.btn-primary-gradient:hover, .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(99, 102, 241, 0.5);
+    color: #ffffff;
+}
+
+/* Небольшие кнопки действий в списках/таблицах */
+.btn-action-sm {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Кнопка Оплатить / Подтвердить */
+a[href*="pay"], .btn-success, .btn-outline-success {
+    background: rgba(16, 185, 129, 0.15);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    color: #10b981;
+    border-radius: 8px;
+    font-weight: 500;
+    transition: all 0.2s;
+}
+
+a[href*="pay"]:hover, .btn-success:hover, .btn-outline-success:hover {
+    background: #10b981;
+    color: #ffffff;
+}
+
+/* Кнопка Скачать CSV / Excel */
+a[href*="export"], a[href*="csv"], a[href*="excel"], .btn-excel {
+    background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+    border: none;
+    color: #ffffff;
+    font-weight: 600;
+    border-radius: 0.65rem;
+    padding: 0.5rem 1rem;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+}
+
+/* Светлая тема */
+html[data-bs-theme="light"] body {
+    background-color: #f1f5f9 !important;
+    color: #0f172a !important;
+}
+
+html[data-bs-theme="light"] .card-modern,
+html[data-bs-theme="light"] .card {
+    background: #ffffff !important;
+    border-color: #e2e8f0 !important;
+    box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06) !important;
+    color: #0f172a !important;
+}
+
+html[data-bs-theme="light"] .form-control,
+html[data-bs-theme="light"] .form-select {
+    background-color: #f8fafc !important;
+    border-color: #cbd5e1 !important;
+    color: #0f172a !important;
+}
+
+html[data-bs-theme="light"] .text-light {
+    color: #0f172a !important;
+}
+
+html[data-bs-theme="light"] .text-white {
+    color: #0f172a !important;
+}
+
+html[data-bs-theme="light"] .app-topbar .text-white,
+html[data-bs-theme="light"] .app-topbar .topbar-btn,
+html[data-bs-theme="light"] .sidebar-link.active,
+html[data-bs-theme="light"] .sidebar-link.active i,
+html[data-bs-theme="light"] .btn-primary,
+html[data-bs-theme="light"] .btn-primary-gradient,
+html[data-bs-theme="light"] .btn-danger {
+    color: #ffffff !important;
+}
